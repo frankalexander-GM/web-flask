@@ -13,7 +13,6 @@ from werkzeug.security import generate_password_hash
 
 DEMO_PASSWORD = "test1234"
 
-# [nombre, username, edad, ciudad, profesión, tags, bio, esDev]
 PERSONAS = [
     ["Luna Vera", "lunavera", 24, "Bogotá, Colombia", "Dev de videojuegos", ["dev-2d", "pixel-art", "platformer"], "Hago plataformas pixel art en Godot y me pierdo en los detalles jaja. Ahora mismo: metroidvania de luciérnagas 🌙", True],
     ["Juan Pico", "piko_juan", 31, "Medellín, Colombia", "Programador", ["programmer", "retro", "roguelike"], "Programador de día, roguelikes de noche. Los bugs me temen (mentira, yo a ellos jaja)", True],
@@ -98,7 +97,6 @@ TAG_POOL = ["2D", "Pixel Art", "Indie", "Multiplayer", "Singleplayer", "Retro", 
 REQS = "Mínimo: 2GB RAM · Procesador dual-core · 200MB de espacio · Windows 7+ / Linux / macOS"
 INSTALL = "Descarga el ZIP, descomprímelo y ejecuta el archivo del juego. Si tu antivirus se asusta, es normal jaja (es un proyecto indie sin firma digital)."
 
-
 def seed():
     db_path = os.path.join(BASE_DIR, "devplay.db")
     if os.path.exists(db_path):
@@ -112,7 +110,6 @@ def seed():
     rnd = random.Random(42)
     pw_hash = generate_password_hash(DEMO_PASSWORD)
 
-    # ---------- Usuarios ----------
     user_ids = []
     for nombre, username, edad, ciudad, profesion, tags, bio, es_dev in PERSONAS:
         uid = new_id()
@@ -126,9 +123,6 @@ def seed():
         )
     print(f"  users: {len(user_ids)}")
 
-    # ---------- Betas desde itch-games.json ----------
-    # Datos incluidos en el repo (data/itch-games.json) para que sea autónomo.
-    # Si la carpeta vive dentro del monorepo DevPlay, también acepta ../scripts/.
     itch_path = os.path.join(BASE_DIR, "data", "itch-games.json")
     if not os.path.exists(itch_path):
         itch_path = os.path.join(os.path.dirname(BASE_DIR), "scripts", "itch-games.json")
@@ -161,7 +155,7 @@ def seed():
              status, genre, version, platforms, tags, REQS, INSTALL, g.get("cover"),
              json.dumps([c for c in [g.get("cover")] if c]), rnd.randint(0, 850), rnd.randint(1, 240)),
         )
-        # Comentarios en la beta
+
         for _ in range(rnd.randint(0, 3)):
             commenter = user_ids[rnd.choice(range(len(user_ids)))]
             cur.execute("INSERT INTO comments (id,post_id,user_id,content,created_at) VALUES (?,?,?,?,datetime('now','-'||?||' hours'))",
@@ -174,13 +168,11 @@ def seed():
         n_betas += 1
     print(f"  betas: {n_betas}")
 
-    # ---------- Posts comunitarios ----------
     for texto, author_i in COMMUNITY_POSTS:
         cur.execute("INSERT INTO posts (id,author_id,type,content,created_at) VALUES (?,?,?,?,datetime('now','-'||?||' hours'))",
                     (new_id(), user_ids[author_i], "POST", texto, rnd.randint(0, 96)))
     print(f"  posts: {len(COMMUNITY_POSTS)}")
 
-    # ---------- Follows ----------
     nf = 0
     for i in range(len(user_ids)):
         for j in rnd.sample(range(len(user_ids)), k=rnd.randint(3, 9)):
@@ -190,7 +182,6 @@ def seed():
                 nf += 1
     print(f"  follows: {nf}")
 
-    # ---------- Chat de la plaza ----------
     base_min = 3
     for author_i, texto in CHAT_SEED:
         base_min += 2
@@ -198,7 +189,6 @@ def seed():
                     (new_id(), user_ids[author_i], PERSONAS[author_i][1], texto, base_min))
     print(f"  chat: {len(CHAT_SEED)}")
 
-    # ---------- DMs de ejemplo hacia nube42 ----------
     nube = user_ids[6]
     convo = [
         (8, "nube42! ¿ya viste mi demo? te mandé el enlace por Discord pero también está acá jaja", 180),
@@ -217,7 +207,6 @@ def seed():
     conn.commit()
     conn.close()
     print("✅ Base sembrada pa' la presentación — entradas: username@devplay.test / test1234")
-
 
 if __name__ == "__main__":
     seed()

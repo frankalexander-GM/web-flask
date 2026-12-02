@@ -3,7 +3,6 @@ from conftest import crear_usuario, sembrar_beta_directa
 
 import models
 
-
 class TestFeed:
     def test_feed_200(self, sesion):
         html = sesion.get("/").get_data(as_text=True)
@@ -22,7 +21,6 @@ class TestFeed:
         crear_usuario(username="lunavera")
         html = sesion.get("/").get_data(as_text=True)
         assert "lunavera" in html
-
 
 class TestBetas:
     def test_lista_vacia(self, sesion):
@@ -60,7 +58,6 @@ class TestBetas:
     def test_detalle_inexistente_404(self, sesion):
         assert sesion.get("/beta/no-existe").status_code == 404
 
-
 class TestPerfil:
     def test_perfil_propio(self, sesion):
         resp = sesion.get("/u/tester")
@@ -76,7 +73,6 @@ class TestPerfil:
         sembrar_beta_directa(uid)
         html = sesion.get("/u/tester").get_data(as_text=True)
         assert "betas" in html.lower()
-
 
 class TestOtrasPaginas:
     def test_plaza(self, sesion):

@@ -6,7 +6,6 @@ import pytest
 import models
 from models import execute, new_id, now_iso, q
 
-
 class TestHelpers:
     def test_new_id_unico(self):
         ids = {new_id() for _ in range(200)}
@@ -26,11 +25,10 @@ class TestHelpers:
 
     def test_sql_parametrizado_siempre(self):
         uid = crear_usuario_base()
-        # Si concatenaran strings, esto vaciaría la tabla; con parámetros no pasa nada
+
         filas = q("SELECT * FROM users WHERE username=? OR username=?",
                   ("tester", "' OR 1=1 --"))
         assert len(filas) == 1
-
 
 def crear_usuario_base():
     execute(
@@ -39,7 +37,6 @@ def crear_usuario_base():
         (new_id(), "tester@devplay.test", "tester", "hash", "Tester", 20, "a.png"),
     )
     return q("SELECT id FROM users WHERE username='tester'", one=True)["id"]
-
 
 class TestEsquema:
     def test_tablas_creadas(self):

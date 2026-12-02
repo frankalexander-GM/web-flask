@@ -26,13 +26,11 @@ BETA_FILES_DIR = os.path.join(BASE_DIR, "download", "betas")
 app = Flask(__name__)
 app.config.update(
     SECRET_KEY=os.environ.get("DEVPLAY_SECRET", secrets.token_hex(32)),
-    MAX_CONTENT_LENGTH=60 * 1024 * 1024,  # 60MB hard cap (betas 50MB)
+    MAX_CONTENT_LENGTH=60 * 1024 * 1024,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     PERMANENT_SESSION_LIFETIME=timedelta(days=14),
 )
-
-# ══════════════════════ Utilidades ══════════════════════
 
 MEDIA_IMG_EXT = {"jpg", "jpeg", "png", "gif", "webp"}
 MEDIA_VIDEO_EXT = {"mp4", "webm", "mov"}
@@ -48,14 +46,12 @@ STATUSES = {"alpha": "Alpha", "closed_beta": "Beta cerrada", "open_beta": "Beta 
 VERSION_RE = re.compile(r"^v?\d+(\.\d+){0,3}([-a-z0-9]*)?$", re.IGNORECASE)
 SAFE_NAME_RE = re.compile(r"^[a-zA-Z0-9._-]{1,120}$")
 
-
 def media_kind(url):
     """image | video — por extensión, igual que media-utils.ts."""
     u = (url or "").lower().split("?")[0].split("#")[0]
     if u.endswith((".mp4", ".webm", ".mov")):
         return "video"
     return "image"
-
 
 def is_valid_media_url(url):
     """Solo archivos subidos a DevPlay o http(s). Bloquea javascript:/data:."""
@@ -65,7 +61,6 @@ def is_valid_media_url(url):
         return True
     return bool(re.match(r"^https?://[^\s]+$", url, re.IGNORECASE))
 
-
 def current_user():
     if not hasattr(g, "_user"):
         g._user = None
@@ -73,7 +68,6 @@ def current_user():
         if uid:
             g._user = q("SELECT * FROM users WHERE id=?", (uid,), one=True)
     return g._user
-
 
 def login_required(f):
     @wraps(f)
@@ -85,7 +79,6 @@ def login_required(f):
         return f(*a, **kw)
     return wrapper
 
-
 @app.context_processor
 def inject_globals():
     user = current_user()
@@ -96,13 +89,11 @@ def inject_globals():
     return dict(cur_user=user, media_kind=media_kind, GENRES=GENRES, PLATFORMS=PLATFORMS,
                 STATUSES=STATUSES, unread_dms=unread_dms, json_loads=json.loads)
 
-
 def parse_json(text, default):
     try:
         return json.loads(text) if text else default
     except Exception:
         return default
-
 
 def timeago(s):
     if not s:
@@ -117,10 +108,7 @@ def timeago(s):
     if days < 30: return f"{days}d"
     return f"{days // 30}mes"
 
-
 app.jinja_env.filters["timeago"] = timeago
-
-# ══════════════════════ Autenticación ══════════════════════
 
 @app.route("/registro", methods=["GET", "POST"])
 def registro():
@@ -163,7 +151,6 @@ def registro():
             return redirect(url_for("feed"))
     return render_template("registro.html")
 
-
 @app.route("/entrar", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -179,14 +166,10 @@ def login():
         flash("Correo/usuario o contraseña incorrectos", "error")
     return render_template("entrar.html")
 
-
 @app.route("/salir")
 def salir():
     session.clear()
     return redirect(url_for("login"))
-
-
-# ══════════════════════ Páginas ══════════════════════
 
 def post_rows(rows):
     """Decora posts con autor, likes, comentarios y media parseada."""
@@ -207,7 +190,6 @@ def post_rows(rows):
         })
     return out
 
-
 @app.route("/")
 @login_required
 def feed():
@@ -221,7 +203,6 @@ def feed():
     suggestions = q("SELECT id,username,full_name,avatar,profession FROM users "
                     "WHERE id!=? ORDER BY RANDOM() LIMIT 4", (current_user()["id"],))
     return render_template("index.html", items=items, top_betas=top_betas, suggestions=suggestions)
-
 
 @app.route("/betas")
 @login_required
@@ -244,7 +225,6 @@ def betas():
         b["tags"] = parse_json(b["tags"], [])
     return render_template("betas.html", betas=rows, search=search, genre=genre)
 
-
 @app.route("/beta/<beta_id>")
 @login_required
 def beta_detail(beta_id):
@@ -265,9 +245,6 @@ def beta_detail(beta_id):
     more = q("SELECT b.id, b.title, b.cover_image, b.genre FROM betas b WHERE b.id!=? ORDER BY b.downloads DESC LIMIT 3", (beta_id,))
     return render_template("beta_detail.html", b=b, post=post, comments=comments,
                            likes=likes, liked=liked, more=more)
-
-
-# ══════════════════════ Publicar beta — CON RESTRICCIONES ══════════════════════
 
 def validate_beta(title, description, genre, version, platforms, cover, screenshots,
                   download_type, file_name, file_size, external_url):
@@ -307,7 +284,6 @@ def validate_beta(title, description, genre, version, platforms, cover, screensh
         return "Elige cómo se descarga tu beta: archivo o enlace externo"
     return None
 
-
 @app.route("/publicar", methods=["GET", "POST"])
 @login_required
 def publicar():
@@ -328,7 +304,6 @@ def publicar():
         except ValueError:
             file_size = 0
 
-        # Anti-spam: máx 3 betas por día
         today = q("SELECT COUNT(*) c FROM betas WHERE post_id IN "
                   "(SELECT id FROM posts WHERE author_id=?) AND created_at>=datetime('now','-1 day')",
                   (uid,), one=True)["c"]
@@ -362,9 +337,6 @@ def publicar():
     return render_template("publicar.html", errors=errors, values=values,
                            limits=LIMITS, genres=GENRES, platforms=PLATFORMS, statuses=STATUSES)
 
-
-# ══════════════════════ Uploads y archivos ══════════════════════
-
 def _save_upload(fileobj, kind):
     """Guarda con nombre único saneado. Devuelve (url, size, name) o (None, msg)."""
     ext = (fileobj.filename or "").rsplit(".", 1)[-1].lower()
@@ -397,7 +369,6 @@ def _save_upload(fileobj, kind):
     url = f"/files/betas/{name}" if kind == "beta" else f"/uploads/{'avatar' if kind == 'avatar' else 'media'}/{name}"
     return (url, size, name), None
 
-
 @app.route("/api/upload", methods=["POST"])
 @login_required
 def upload():
@@ -412,7 +383,6 @@ def upload():
     return jsonify({"url": url, "kind": kind, "size": size, "name": name,
                     "mediaKind": media_kind(url)})
 
-
 @app.route("/uploads/<folder>/<name>")
 def serve_upload(folder, name):
     if folder not in ("media", "avatar") or not SAFE_NAME_RE.match(name) or name.startswith("."):
@@ -420,13 +390,11 @@ def serve_upload(folder, name):
     return send_from_directory(os.path.join(UPLOAD_DIR, folder), name,
                                max_age=31536000, conditional=True)
 
-
 @app.route("/files/betas/<name>")
 def serve_beta_file(name):
     if not SAFE_NAME_RE.match(name) or name.startswith("."):
         abort(404)
     return send_from_directory(BETA_FILES_DIR, name, max_age=31536000, conditional=True)
-
 
 @app.route("/descargar/<beta_id>")
 @login_required
@@ -446,9 +414,6 @@ def descargar(beta_id):
         return redirect(b["external_url"])
     flash("Esta beta aún no tiene archivo de descarga 😅", "warning")
     return redirect(url_for("beta_detail", beta_id=beta_id))
-
-
-# ══════════════════════ Posts, likes, comentarios, seguir ══════════════════════
 
 @app.route("/api/post", methods=["POST"])
 @login_required
@@ -470,7 +435,6 @@ def create_post():
              json.dumps([{"url": m["url"], "kind": media_kind(m["url"])} for m in media]), now_iso()))
     return jsonify({"ok": True, "id": pid})
 
-
 @app.route("/api/post/<post_id>/like", methods=["POST"])
 @login_required
 def like_post(post_id):
@@ -484,7 +448,6 @@ def like_post(post_id):
         liked = True
     n = q("SELECT COUNT(*) c FROM likes WHERE post_id=?", (post_id,), one=True)["c"]
     return jsonify({"ok": True, "liked": liked, "count": n})
-
 
 @app.route("/api/post/<post_id>/comment", methods=["POST"])
 @login_required
@@ -500,7 +463,6 @@ def comment_post(post_id):
     execute("INSERT INTO comments (id,post_id,user_id,content,created_at) VALUES (?,?,?,?,?)",
             (new_id(), post_id, u["id"], content, now_iso()))
     return jsonify({"ok": True, "username": u["username"], "avatar": u["avatar"], "content": content})
-
 
 @app.route("/api/seguir/<username>", methods=["POST"])
 @login_required
@@ -520,9 +482,6 @@ def seguir(username):
         following = True
     n = q("SELECT COUNT(*) c FROM follows WHERE followee_id=?", (target["id"],), one=True)["c"]
     return jsonify({"ok": True, "following": following, "count": n})
-
-
-# ══════════════════════ Perfil ══════════════════════
 
 @app.route("/u/<username>")
 @login_required
@@ -548,9 +507,6 @@ def perfil(username):
     return render_template("perfil.html", user=user, stats=stats, following=following,
                            items=items, betas=user_betas)
 
-
-# ══════════════════════ Mensajes directos ══════════════════════
-
 @app.route("/mensajes")
 @login_required
 def mensajes():
@@ -563,7 +519,7 @@ def mensajes():
         "AND m.id IN (SELECT MAX(id) FROM dms WHERE sender_id=? OR recipient_id=? GROUP BY sender_id, recipient_id) "
         "ORDER BY m.created_at DESC",
         (uid, uid, uid, uid, uid, uid))
-    # Dedup por usuario (SQLite no hace DISTINCT ON)
+
     seen, clean = set(), []
     for c in convos:
         if c["id"] in seen:
@@ -571,7 +527,6 @@ def mensajes():
         seen.add(c["id"])
         clean.append(c)
     return render_template("mensajes.html", convos=clean)
-
 
 @app.route("/dm/<username>")
 @login_required
@@ -586,7 +541,6 @@ def dm_view(username):
                "JOIN users u ON u.id = CASE WHEN m.sender_id=? THEN m.recipient_id ELSE m.sender_id END "
                "WHERE m.sender_id=? OR m.recipient_id=?", (uid, uid, uid))
     return render_template("dm.html", other=other, convos=convos)
-
 
 @app.route("/api/dm/<username>", methods=["GET", "POST"])
 @login_required
@@ -609,14 +563,10 @@ def dm_api(username):
              (uid, other["id"], other["id"], uid))
     return jsonify({"ok": True, "me": uid, "messages": [dict(m) for m in msgs]})
 
-
-# ══════════════════════ Plaza (chat mundial) ══════════════════════
-
 @app.route("/plaza")
 @login_required
 def plaza():
     return render_template("plaza.html")
-
 
 @app.route("/api/chat", methods=["GET", "POST"])
 @login_required
@@ -641,9 +591,6 @@ def chat_api():
                     "messages": [dict(m) for m in msgs],
                     "server_now": now_iso()})
 
-
-# ══════════════════════ Pixel (asistente) ══════════════════════
-
 @app.route("/api/pixel", methods=["POST"])
 @login_required
 def pixel_api():
@@ -660,18 +607,13 @@ def pixel_api():
             (new_id(), u["id"], "pixel", reply, now_iso()))
     return jsonify({"ok": True, "reply": reply})
 
-
-# ══════════════════════ Errores ══════════════════════
-
 @app.errorhandler(404)
 def not_found(e):
     return render_template("404.html"), 404
 
-
 @app.errorhandler(413)
 def too_big(e):
     return jsonify({"error": "Archivo demasiado grande (máx 50MB)"}), 413
-
 
 if __name__ == "__main__":
     if not os.path.exists(DB_PATH):

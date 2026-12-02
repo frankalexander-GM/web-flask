@@ -4,7 +4,6 @@ from conftest import crear_usuario, login
 import models
 from werkzeug.security import check_password_hash
 
-
 class TestRegistro:
     def test_pagina_registro_200(self, client):
         assert client.get("/registro").status_code == 200
@@ -74,7 +73,6 @@ class TestRegistro:
             "password": "secreto1", "age": "20", "mayor13": "on"})
         assert "tomado" in resp.get_data(as_text=True)
 
-
 class TestLogin:
     def test_login_con_email(self, client):
         crear_usuario()
@@ -91,7 +89,7 @@ class TestLogin:
         resp = login(client, "tester", "clave-mala")
         assert resp.status_code == 200
         assert "incorrectos" in resp.get_data(as_text=True)
-        # y NO queda sesión:
+
         assert client.get("/", follow_redirects=False).status_code == 302
 
     def test_login_usuario_inexistente(self, client):
@@ -121,7 +119,6 @@ class TestLogin:
         assert client.get("/", follow_redirects=False).status_code == 200
         client.get("/salir")
         assert client.get("/", follow_redirects=False).status_code == 302
-
 
 class TestControlDeAcceso:
     def test_paginas_protegidas_redirigen_a_login(self, client):

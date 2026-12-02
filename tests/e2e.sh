@@ -1,5 +1,5 @@
 #!/bin/bash
-# Prueba E2E de DevPlay Flask — restricciones, Pixel, chat, DMs
+
 BASE="${BASE:-http://localhost:3000}"
 JAR="/tmp/devplay-flask-cookies.txt"
 PASS=0; FAIL=0
@@ -19,7 +19,7 @@ for p in "/betas" "/publicar" "/plaza" "/mensajes" "/u/nube42" "/u/lunavera"; do
 done
 
 echo "══ 3. RESTRICCIONES AL PUBLICAR (la fábrica pide lo necesario) ══"
-t(){ # t "esperado" "datos"
+t(){
   RESP=$(curl -s -b $JAR -d "$2" $BASE/publicar)
   if echo "$RESP" | grep -q "$1"; then ok "rechaza: $1"; else bad "NO rechazó: $1"; fi
 }
@@ -51,7 +51,7 @@ CODE=$(curl -s -o /tmp/pub-resp.html -w "%{http_code}" -b $JAR -d "title=Beta de
 if grep -q "Beta de Prueba Flask" /tmp/pub-resp.html && [ "$CODE" = "200" ]; then ok "beta válida se publica y redirige al detalle"; else bad "publicación válida ($CODE)"; fi
 
 echo "══ 6. PIXEL ══"
-px(){ # px "esperado" "mensaje"
+px(){
   REPLY=$(curl -s -b $JAR -H "Content-Type: application/json" -d "{\"message\":\"$2\"}" $BASE/api/pixel | python3 -c "import sys,json;print(json.load(sys.stdin).get('reply',''))")
   if echo "$REPLY" | grep -q "$1"; then ok "pixel: $1"; else bad "pixel NO dijo '$1' → $REPLY"; fi
 }

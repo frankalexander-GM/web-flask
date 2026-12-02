@@ -8,7 +8,6 @@ import json
 import models
 from conftest import crear_usuario, publicar_beta_valida, sembrar_beta_directa
 
-
 def postear(sesion, **cambios):
     base = dict(
         title="Mi juego gen",
@@ -20,7 +19,6 @@ def postear(sesion, **cambios):
     )
     base.update(cambios)
     return sesion.post("/publicar", data=base)
-
 
 class TestPublicacionValida:
     def test_publica_y_redirige_al_detalle(self, sesion):
@@ -47,7 +45,6 @@ class TestPublicacionValida:
         bid = resp.headers["Location"].rsplit("/", 1)[-1]
         html = sesion.get(f"/beta/{bid}").get_data(as_text=True)
         assert "Visible en detalle" in html
-
 
 class TestRestricciones:
     def test_titulo_corto(self, sesion):
@@ -82,7 +79,6 @@ class TestRestricciones:
         postear(sesion, title="ab")
         assert models.q("SELECT 1 x FROM posts", one=True) is None
         assert models.q("SELECT 1 x FROM betas", one=True) is None
-
 
 class TestAntiSpam:
     def test_max_3_betas_por_dia(self, sesion):

@@ -8,16 +8,14 @@ import io
 import models
 from conftest import sembrar_beta_directa
 
-PNG = (b"\x89PNG\r\n\x1a\n" + b"0" * 100)  # bytes con firma PNG real
+PNG = (b"\x89PNG\r\n\x1a\n" + b"0" * 100)
 ZIP = b"PK\x03\x04" + b"0" * 100
-
 
 def subir(client, data, filename, kind, content_type=None):
     return client.post("/api/upload", data={
         "file": (io.BytesIO(data), filename),
         "kind": kind,
     }, content_type=content_type or "multipart/form-data")
-
 
 class TestUploadMedia:
     def test_subir_imagen(self, sesion):
@@ -60,7 +58,6 @@ class TestUploadMedia:
         resp = subir(client, PNG, "foto.png", "media")
         assert resp.status_code == 401
 
-
 class TestUploadBetaYAvatar:
     def test_subir_zip_de_beta(self, sesion):
         resp = subir(sesion, ZIP, "mi-juego.zip", "beta")
@@ -84,7 +81,6 @@ class TestUploadBetaYAvatar:
         assert resp.status_code == 413
         assert "avatar" in resp.get_json()["error"].lower()
 
-
 class TestServidoDeArchivos:
     def test_sirve_media_subida(self, sesion):
         url = subir(sesion, PNG, "foto.png", "media").get_json()["url"]
@@ -107,11 +103,10 @@ class TestServidoDeArchivos:
     def test_carpeta_invalida_404(self, sesion):
         assert sesion.get("/uploads/secreto/x.png").status_code == 404
 
-
 class TestDescargas:
     def test_descarga_link_externo(self, sesion):
         uid = models.q("SELECT id FROM users WHERE username='tester'", one=True)["id"]
-        _, bid = sembrar_beta_directa(uid)  # LINK → https://juego.itch.io/demo
+        _, bid = sembrar_beta_directa(uid)
         resp = sesion.get(f"/descargar/{bid}", follow_redirects=False)
         assert resp.status_code == 302
         assert resp.headers["Location"].startswith("https://juego.itch.io/demo")
@@ -119,7 +114,7 @@ class TestDescargas:
                         (bid,), one=True)["downloads"] == 1
 
     def test_descarga_directa(self, sesion):
-        # archivo físico en la carpeta de betas (ya parcheada a tmp)
+
         import app as app_module
         nombre = "230101000000-abcd99-juego.zip"
         with open(f"{app_module.BETA_FILES_DIR}/{nombre}", "wb") as f:

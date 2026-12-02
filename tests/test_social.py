@@ -8,10 +8,8 @@ from conftest import crear_usuario
 
 import pixel
 
-
 def api_post(client, ruta, payload):
     return client.post(ruta, json=payload)
-
 
 class TestCrearPost:
     def test_post_valido(self, sesion):
@@ -51,7 +49,6 @@ class TestCrearPost:
         post = models.q("SELECT media_urls FROM posts WHERE type='POST'", one=True)
         assert json.loads(post["media_urls"])[0]["kind"] == "video"
 
-
 class TestLikes:
     def test_toggle_like(self, sesion):
         api_post(sesion, "/api/post", {"content": "dale like"})
@@ -70,7 +67,6 @@ class TestLikes:
         login(sesion, "otrodev")
         r = sesion.post(f"/api/post/{pid}/like").get_json()
         assert r["count"] == 2
-
 
 class TestComentarios:
     def test_comentar(self, sesion):
@@ -96,7 +92,6 @@ class TestComentarios:
         resp = api_post(sesion, "/api/post/fantasma/comment", {"content": "hola"})
         assert resp.status_code == 404
 
-
 class TestSeguir:
     def test_seguir_y_dejar(self, sesion):
         crear_usuario(username="lunavera")
@@ -112,7 +107,6 @@ class TestSeguir:
 
     def test_usuario_inexistente_404(self, sesion):
         assert sesion.post("/api/seguir/fantasma").status_code == 404
-
 
 class TestMensajesDirectos:
     def test_enviar_y_leer_dm(self, sesion):
@@ -152,7 +146,6 @@ class TestMensajesDirectos:
             (yo,), one=True)["c"]
         assert sin_leer == 0
 
-
 class TestPlazaChat:
     def test_enviar_y_leer(self, sesion):
         assert api_post(sesion, "/api/chat", {"content": "hola plaza"}).get_json()["ok"]
@@ -167,14 +160,13 @@ class TestPlazaChat:
                         {"content": "a" * 501}).status_code == 400
 
     def test_limite_200_mensajes_recientes(self, sesion):
-        pass  # el GET ya limita LIMIT 50/200 en SQL
+        pass
 
     def test_after_filtra(self, sesion):
         api_post(sesion, "/api/chat", {"content": "mensaje nuevo"})
         ultimo = models.q("SELECT MAX(created_at) m FROM chat_messages", one=True)["m"]
         msgs = sesion.get(f"/api/chat?after={ultimo}").get_json()["messages"]
         assert msgs == []
-
 
 class TestPixelAPI:
     def test_responde(self, sesion):

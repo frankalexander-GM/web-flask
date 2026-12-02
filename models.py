@@ -133,7 +133,6 @@ CREATE TABLE IF NOT EXISTS pixel_messages (
 );
 """
 
-
 def get_db():
     """Conexión nueva por request (Flask la cierra al terminar)."""
     conn = sqlite3.connect(DB_PATH, timeout=10)
@@ -141,21 +140,17 @@ def get_db():
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
-
 def init_db():
     conn = get_db()
     conn.executescript(SCHEMA)
     conn.commit()
     conn.close()
 
-
 def new_id():
     return uuid.uuid4().hex[:24]
 
-
 def now_iso():
     return datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
-
 
 def q(sql, params=(), one=False):
     """SELECT helper."""
@@ -163,7 +158,6 @@ def q(sql, params=(), one=False):
     rows = conn.execute(sql, params).fetchall()
     conn.close()
     return (rows[0] if rows else None) if one else rows
-
 
 def execute(sql, params=()):
     """INSERT/UPDATE/DELETE helper — devuelve lastrowid."""

@@ -7,7 +7,6 @@ import models
 from app import SAFE_NAME_RE, is_valid_media_url
 from conftest import crear_usuario
 
-
 class TestInyeccionSQL:
     def test_login_no_inyecta(self, client):
         crear_usuario()
@@ -34,10 +33,9 @@ class TestInyeccionSQL:
         assert resp.status_code == 200
 
     def test_rutas_con_sql_no_fallan(self, sesion):
-        # usernames con comillas no tumbarán el perfil ni el DM
+
         assert sesion.get("/u/' OR '1'='1").status_code == 404
         assert sesion.get("/beta/' OR '1'='1").status_code == 404
-
 
 class TestXSS:
     def test_jinja_escapa_el_contenido(self, sesion):
@@ -54,10 +52,9 @@ class TestXSS:
         sesion.post(f"/api/post/{pid}/comment",
                     json={"content": "<img src=x onerror=alert(1)>"})
         html = sesion.get(f"/beta/_").get_data(as_text=True)
-        # al menos verificamos que el JSON de la API no ejecuta nada:
+
         r2 = sesion.get("/").get_data(as_text=True)
         assert "<img src=x onerror" not in r2
-
 
 class TestCookiesYSesion:
     def test_cookie_httponly_y_samesite(self, client):
@@ -77,7 +74,6 @@ class TestCookiesYSesion:
         assert clave and len(clave) >= 32
         assert repr(clave) not in fuente and str(clave) not in fuente
 
-
 class TestValidacionDeURLs:
     def test_media_url_bloquea_esquemas_peligrosos(self):
         for url in ("javascript:alert(1)", "data:text/html,x", "vbscript:x",
@@ -96,9 +92,8 @@ class TestValidacionDeURLs:
         def aceptada(nombre):
             return bool(SAFE_NAME_RE.match(nombre)) and not nombre.startswith(".")
         assert aceptada("foto.png")
-        assert not aceptada(".oculto")          # bloqueado por startswith(".")
-        assert not aceptada("../../etc/passwd")  # bloqueado por el regex
-
+        assert not aceptada(".oculto")
+        assert not aceptada("../../etc/passwd")
 
 class TestRegistroDefensivo:
     def test_username_alfanumerico_y_guion_bajo(self, client):

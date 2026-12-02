@@ -1,6 +1,5 @@
-/* DevPlay Flask — interacciones vanilla JS (mismo espíritu que la original) */
 
-// ═══ Utilidades ═══
+
 function escapeHtml(s) {
   const d = document.createElement('div');
   d.textContent = s == null ? '' : String(s);
@@ -16,7 +15,6 @@ function toast(msg, type) {
   setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 320); }, 3600);
 }
 
-// ═══ Tema ═══
 function toggleTheme() {
   const dark = document.documentElement.classList.toggle('dark');
   localStorage.setItem('theme', dark ? 'dark' : 'light');
@@ -28,7 +26,6 @@ function toggleTheme() {
   if (b) b.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
 })();
 
-// ═══ Menú usuario ═══
 function toggleMenu(e) {
   e.stopPropagation();
   document.getElementById('userMenu').classList.toggle('open');
@@ -38,7 +35,6 @@ document.addEventListener('click', () => {
   if (m) m.classList.remove('open');
 });
 
-// ═══ Lightbox ═══
 function openLightbox(src) {
   const lb = document.getElementById('lightbox');
   const c = document.getElementById('lbContent');
@@ -59,7 +55,6 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// ═══ Likes y comentarios ═══
 async function toggleLike(btn, postId) {
   const r = await fetch(`/api/post/${postId}/like`, { method: 'POST' });
   if (!r.ok) return toast((await r.json()).error || 'Error', 'error');
@@ -113,7 +108,6 @@ async function sendFeedComment(postId, btn) {
   input.value = '';
 }
 
-// ═══ Seguir ═══
 async function toggleFollow(btn, username) {
   const r = await fetch(`/api/seguir/${username}`, { method: 'POST' });
   const d = await r.json();
@@ -124,12 +118,11 @@ async function toggleFollow(btn, username) {
   btn.classList.toggle('btn-ghost', on);
   btn.classList.toggle('btn-primary', !on);
   toast(on ? `¡Ahora sigues a @${username}! ✨` : `Dejaste de seguir a @${username}`, 'success');
-  // Actualiza contador si existe
+
   const stat = document.querySelector('.stat b');
-  // no-op simple; los contadores se refrescan al recargar
+
 }
 
-// ═══ Composer del feed ═══
 const postMediaUrls = [];
 async function uploadPostMedia(files) {
   for (const f of files) {
@@ -167,7 +160,6 @@ async function createPost() {
   setTimeout(() => location.reload(), 700);
 }
 
-// ═══ Pixel, el asistente ═══
 function togglePixel() {
   const panel = document.getElementById('pixelPanel');
   panel.classList.toggle('open');

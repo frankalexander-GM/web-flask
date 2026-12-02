@@ -20,7 +20,6 @@ sys.path.insert(0, REPO)
 import models  # noqa: E402
 import app as app_module  # noqa: E402
 
-
 @pytest.fixture(autouse=True)
 def entorno_aislado(tmp_path, monkeypatch):
     """BD temporal + carpetas de uploads temporales para CADA prueba."""
@@ -33,15 +32,11 @@ def entorno_aislado(tmp_path, monkeypatch):
     models.init_db()
     yield
 
-
 @pytest.fixture()
 def client():
     """Cliente HTTP de pruebas (Flask test client)."""
     app_module.app.config["TESTING"] = True
     return app_module.app.test_client()
-
-
-# ────────────── helpers compartidos ──────────────
 
 def crear_usuario(username="tester", email=None, password="secret123", **extra):
     """Inserta un usuario directo en BD y devuelve su id."""
@@ -59,12 +54,10 @@ def crear_usuario(username="tester", email=None, password="secret123", **extra):
     )
     return uid
 
-
 def login(client, ident, password="secret123"):
     """Login por /entrar. Devuelve la respuesta (302 si fue bien)."""
     return client.post("/entrar", data={"ident": ident, "password": password},
                        follow_redirects=False)
-
 
 @pytest.fixture()
 def sesion(client):
@@ -72,7 +65,6 @@ def sesion(client):
     crear_usuario()
     login(client, "tester")
     return client
-
 
 def publicar_beta_valida(client, title="Beta de Prueba", **overrides):
     """Publica una beta válida vía POST /publicar. Devuelve la respuesta 302."""
@@ -91,7 +83,6 @@ def publicar_beta_valida(client, title="Beta de Prueba", **overrides):
     }
     datos.update(overrides)
     return client.post("/publicar", data=datos, follow_redirects=False)
-
 
 def sembrar_beta_directa(author_id, title="Beta directa", created_hours_ago=0):
     """Inserta post+beta directo en BD (para anti-spam y descargas)."""

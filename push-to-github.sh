@@ -1,10 +1,5 @@
 #!/bin/bash
-# Sube web-flask a un repo NUEVO de GitHub llamado "web-flask".
-# Uso:  ./push-to-github.sh TU_TOKEN_DE_GITHUB
-# El token necesita permiso "repo". Créalo en:
-#   https://github.com/settings/tokens?type=beta  (classic → scope repo)
-#
-# ⚠️ NUNCA pegues el token en el código ni lo subas a ningún repo.
+
 set -e
 TOKEN="${1:?Uso: ./push-to-github.sh TU_TOKEN_DE_GITHUB}"
 REPO_NAME="web-flask"

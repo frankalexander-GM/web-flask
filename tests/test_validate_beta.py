@@ -15,10 +15,8 @@ VALID = dict(
     external_url="https://juego.itch.io/demo",
 )
 
-
 def validar(**cambios):
     return validate_beta(**{**VALID, **cambios})
-
 
 class TestValidateBetaValido:
     def test_todo_valido_pasa(self):
@@ -29,7 +27,7 @@ class TestValidateBetaValido:
             assert validar(version=v) is None, f"versión {v} debería pasar"
 
     def test_versiones_invalidas_frase(self):
-        # "Alpha 1.2" no cumple el formato (la fábrica pide v0.1 / 1.0.2)
+
         for v in ("Alpha 1.2", "Beta 0.9"):
             assert "formato válido" in validar(version=v), f"versión {v} debería fallar"
 
@@ -44,7 +42,6 @@ class TestValidateBetaValido:
     def test_generos_todos_aceptados(self):
         for g in GENRES:
             assert validar(genre=g) is None
-
 
 class TestValidateBetaRechaza:
     def test_titulo_corto(self):
@@ -114,14 +111,12 @@ class TestValidateBetaRechaza:
     def test_download_type_desconocido(self):
         assert "Elige cómo se descarga" in validar(download_type="TORRENT")
 
-
 class TestVersionRegex:
     def test_regex_directa(self):
         assert VERSION_RE.match("v0.1")
         assert VERSION_RE.match("1.0.2")
         assert VERSION_RE.match("v1.0.0-rc1")
         assert not VERSION_RE.match("no sé")
-
 
 class TestMediaUtils:
     def test_media_kind(self):
